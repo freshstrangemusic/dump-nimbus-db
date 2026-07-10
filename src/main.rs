@@ -93,7 +93,7 @@ fn dump_meta(store: &SingleStore, reader: &Reader) -> anyhow::Result<()> {
             (v, v)
         }
 
-        3 => (
+        3 | 4 => (
             store
                 .get_as_json::<bool, _, _>(reader, EXPERIMENT_PARTICIPATION)?
                 .context("experiment opt-in key missing")?,
@@ -134,6 +134,20 @@ pub struct PreviousGeckoPrefState {
 }
 
 #[derive(Debug, Deserialize)]
+pub enum NotEnrolledReason {
+    DifferentAppName,
+    DifferentChannel,
+    EnrollmentsPaused,
+    FeatureConflict { conflict_slug: Option<String> },
+    NotSelected,
+    NotTargeted,
+    ExperimentsOptOut,
+    RolloutsOptOut,
+    FirefoxLabs,
+    OptOut,
+}
+
+#[derive(Debug, Deserialize)]
 pub enum EnrollmentStatus {
     Enrolled {
         reason: String,
@@ -142,7 +156,7 @@ pub enum EnrollmentStatus {
         prev_gecko_pref_states: Option<Vec<PreviousGeckoPrefState>>,
     },
     NotEnrolled {
-        reason: String,
+        reason: NotEnrolledReason,
     },
     Disqualified {
         reason: String,
